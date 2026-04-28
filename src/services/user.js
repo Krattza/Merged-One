@@ -12,7 +12,7 @@ export async function loginService(data) {
     .input("email", sql.VarChar, email)
     .query(`
       SELECT id,first_name , email, role, password_hash
-      FROM users
+      FROM factorySync.dbo.users
       WHERE email = @email
     `);
 
@@ -150,8 +150,8 @@ export const getAllUsersService = async () => {
 
   const result = await pool.request().query(`
     SELECT *
-    FROM users
-    ORDER BY created_at DESC
+    FROM factorySync.dbo.users WHERE role='department'
+    ORDER BY created_at DESC 
   `);
 
   return result.recordset;

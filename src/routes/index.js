@@ -9,8 +9,11 @@ import userRouter from "./user.js";
 import eSign from "./eSign.js";
 import factoryForms from "./factoryForms.js";
 import users from "./users.js";
+import ammend from "./ammend.js";
 
+import renewals from "./renewals.js";
 
+import applications from './applications.js'
 
 const router = express.Router();
 
@@ -25,5 +28,10 @@ router.use("/user", userRouter);
 router.use("/esign", eSign);
 router.use("/users", users);
 router.use("/forms", factoryForms);
+router.use('/applications', applications)
+router.use('/ammends', ammend)
+console.log('Renewal Index Hit')
+router.use('/renewals', renewals)
+
 
 export default router;

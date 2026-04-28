@@ -1,6 +1,9 @@
+import dotenv from 'dotenv'
+dotenv.config()
+
 import { generateAccessToken, generateRefreshToken } from "../utils/jwt.js";
 import { loginSchema, registerSchema, verifySchema } from "../validators/userValidators.js";
-import { email, z } from "zod";
+import { email , z } from "zod";
 import { register, loginService, verifyUserService } from "../services/userService.js";
 import bcrypt from "bcrypt";
 import db from "../config/db.js";
@@ -10,6 +13,11 @@ import { randomUUID } from "crypto";
 
 import { hashToken, generateSessionToken } from "../utils/session.js";
 import { createECDH } from "crypto";
+import { access } from "fs";
+import { env } from "process";
+
+import jwt from 'jsonwebtoken'
+import { sendOtpService } from '../services/otpService.js';
 
 export async function registerUser(req, res) {
   try {
@@ -65,7 +73,7 @@ export async function verifyUser(req, res) {
 
 export async function loginUser(req, res) {
   try {
-    console.log('LoginSceha')
+    console.log('Login Schema')
     const parsed = loginSchema.safeParse(req.body);
     
 
@@ -147,6 +155,40 @@ export async function loginUser(req, res) {
 //   })
 
 export async function getCurrentUser(req, res) {
+
+  const access_token = req.cookies.access_token
+  
+  const secretKey = process.env.JWT_ACCESS_SECRET
+
+  const decoded = jwt.verify(access_token, secretKey)
+
+//   {
+//   "id": "3024",
+//   "email": "mahesh@gmail.com",
+//   "role": "citizen",
+//   "type": "access",
+//   "iat": 1776788961,
+//   "exp": 1776789861
+// }
+
+  return res.status(200).json({id: decoded.id, first_name: decoded.first_name, last_name: decoded.last_name, email: decoded.email, role: decoded.role})
+}
+
+export async function sendOTPController(req, res) {
+  try {
+    const { email } = req.body
+
+    const result = await sendOTPService(email)
+
+    return res.status(200).json({
+      message: "OTP sent successfully",
+    });
+    
+  } catch(err) {
+    return res.status(err.statusCode || 400).json({
+      error: err.message,
+    })
+  }
   
 }
 // export async function verifyUser(req, res) {

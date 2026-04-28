@@ -11,6 +11,6 @@ router.post('/register', registerUser)
 router.post('/verify-user', verifyUser)
 router.post('/login', loginUser)
 router.post('/refresh', refreshAccessToken)
-router.get('/me',  getCurrentUser)
+router.get('/me', authenticate, authorize('citizen'), getCurrentUser)
 
 export default router

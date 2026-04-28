@@ -2,21 +2,41 @@ import bcrypt from "bcrypt";
 // import { success } from 'zod';
 import { getPool } from "../config/db2.js";
 import sql from "mssql";
+import { sendOTP } from "../config/nodemailer.js";
+
+
 export async function sendESignOTP(req, res) {
   try {
+    console.log('Inside Send E sign')
+    
     const { application_id, user_id, email } = req.body;
+
+    console.log("application_id", application_id)
+    console.log("email", email)
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
+    // send this otp on his mail
+
     console.log("OTP:", otp);
 
+    const result = await sendOTP(email, otp)
+  
+    if (!result) {
+      throw {
+        message: 'OTP not sent to email',
+        statusCode: 401
+      }
+    }
+    console.log('Result', result)
+    
     // hash and conection
 
     const otpHash = await bcrypt.hash(otp, 10);
 
     console.log(otpHash);
-    const pool = getPool();
-    const request = pool.request();
+    const pool = await getPool();
+    const request = await pool.request();
     const expires_at = new Date(Date.now() + 5 * 60 * 1000);
 
     request.input("application_id", sql.Int, application_id);
@@ -46,8 +66,8 @@ export async function sendESignOTP(req, res) {
 export async function verifyESignOTP(req, res) {
   const { application_id, otp } = req.body;
 
-  const pool = getPool();
-  const request = pool.request();
+  const pool =  await getPool();
+  const request = await pool.request();
 
   request.input("application_id", sql.Int, application_id);
 

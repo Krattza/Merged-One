@@ -8,10 +8,16 @@ import jwt from 'jsonwebtoken';
 export const generateAccessToken = (user) => {
  try {
   console.log('Hello')
-  console.log(process.env.JWT_ACCESS_SECRET);
+  console.log(user)
+  console.log('Inside first name', user.first_name)
+  console.log('Inside last name', user.last_name)
+  
+  // console.log(process.env.JWT_ACCESS_SECRET);
    return jwt.sign(
     {
       id:    user.id,
+      first_name: user.first_name,
+      last_name: user.last_name,
       email: user.email,
       role:  user.role,
       type:  'access',       

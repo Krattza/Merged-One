@@ -12,7 +12,7 @@ router.post('/register', authenticate, authorize('citizen'), upload.fields([
     { name: "pan_doc", maxCount: 1 },
   ]), createFactoryRegistorForm)
 
-router.get('/current',authenticate, authorize('citizen'), getCurrent)
+router.get('/current', authenticate, authorize('citizen'), getCurrent)
 
 // router.get('/payment-detail', getPaymentDetails)
 

@@ -3,7 +3,7 @@ import { deleteRecord, findRecords, insertRecord, updateRecord } from "./base.js
 
 export const  getAllOfficeService  = async()=> {
     try {
-        const data = await findRecords("mst_office");
+        const data = await findRecords("factorySync.dbo.mst_office");
         // console.log("--------------------- office data")
         return data
     } catch (error) {
@@ -21,7 +21,7 @@ export const  getAllOfficeService  = async()=> {
 //         if(!data.address.trim() || data.address.trim() === "") return "Please enter office address.";
 //         if(!data.area.trim() || data.area.trim() === "") return "Please enter value of area.";
 //         if(!data.pincode.trim() || data.pincode.trim() === "") return "Please enter valid pincode.";
-//         const data =  await insertRecord("mst_office", data)
+//         const data =  await insertRecord("factorySync.dbo.mst_office", data)
 //         console.log("In service office created", data)
 
         
@@ -47,7 +47,7 @@ export const creatOfficeService = async (data) => {
         if (!data.area?.trim()) throw new Error("Please enter area");
         if (!data.pincode) throw new Error("Please enter valid pincode");
 
-        const result = await insertRecord("mst_office", data);
+        const result = await insertRecord("factorySync.dbo.mst_office", data);
 
         console.log("Office created:", result);
         return result;
@@ -60,7 +60,7 @@ export const creatOfficeService = async (data) => {
 export const updateOfficeService = async(id)=> {
     try {
         if(!id) return  console.log("editService:- Id is required");
-        return await  updateRecord("mst_office", {isActive : false}, {id})
+        return await  updateRecord("factorySync.dbo.mst_office", {isActive : false}, {id})
 
     } catch (error) {
         console.log("Error while updating office")
@@ -70,7 +70,7 @@ export const updateOfficeService = async(id)=> {
 export const deleteOfficeService = async(id)=> {
     try {
         if(!id) return ("deleteService:- Id is required");
-        return await deleteRecord("mst_office",{id} )
+        return await deleteRecord("factorySync.dbo.mst_office",{id} )
     } catch (error) {
         console.log("Error while deleting office", error.message)
         throw new Error("Error while delting office")

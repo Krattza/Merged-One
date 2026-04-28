@@ -4,8 +4,8 @@ import sql from "mssql";
 export async function factoryRegisterService(data) {
 
   try {
-    const pool = getPool();
-    const checkReq = pool.request();
+    const pool = await getPool();
+    const checkReq = await pool.request();
     checkReq.input("user_id", sql.VarChar(36), data.user_id);
 
     // After Binding Check if it exists
@@ -39,7 +39,7 @@ export async function factoryRegisterService(data) {
             : old[key];
       }
 
-      const updateReq = pool.request();
+      const updateReq = await pool.request();
 
        updateReq.input("user_id", sql.VarChar(36), finalData.user_id);
     updateReq.input("factory_name", sql.VarChar(200), finalData.factory_name);
@@ -133,7 +133,7 @@ WHERE user_id = @user_id
       return old.application_id; // return existing application id
     }
 
-    const insertReq = pool.request()
+    const insertReq = await pool.request()
 
     // STEP 1: Factory Info
     insertReq.input("user_id", sql.VarChar(36), data.user_id);

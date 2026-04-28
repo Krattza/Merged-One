@@ -13,6 +13,9 @@ import { createSession } from "../utils/session.js";
 import { logEvent } from "../utils/logger.js";
 import { getPool } from "../config/db2.js";
 
+import { sendOTP } from '../config/resend.js'
+import { sendOtpService } from "./otpService.js";
+
 export const register = async (data) => {
   const pool = await getPool();
   const {
@@ -108,6 +111,21 @@ export const register = async (data) => {
 
   // Prepare OTP and hash and save it in email verifications
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+  // Send the otp on the person'email
+
+  try {
+    const result = await sendOTP(email, otp);
+  // console.log("Resend response:", result);
+
+  if(!result) {
+    console.log('Sendng OTP to user email failed')
+  }
+
+    console.log('Result', result)
+  } catch(e) {
+    console.log(e)
+  }
 
   const otp_hash = await bcrypt.hash(otp, 10);
 
@@ -397,6 +415,8 @@ export const verifyUserService = async (data) => {
 
 export const loginService = async (data, req) => {
   try {
+
+    
     const { email, password } = data;
     console.log("Inside Login Service");
     const pool = await getPool();
@@ -414,10 +434,13 @@ export const loginService = async (data, req) => {
     FROM factorysync.dbo.users
     WHERE email = @email
   `);
-
+    
+  // Displaying user data reuslt on console log
     console.log("result", result);
 
     const userData = result.recordset[0];
+
+
 
     if (!userData) {
       throw { message: "User not found", statusCode: 404 };
@@ -434,6 +457,17 @@ export const loginService = async (data, req) => {
       locked_until,
     } = userData;
 
+    // Check for is verified
+
+    if(is_verified === false) {
+      console.log('Entering OTP Service')
+      await sendOtpService(email);
+      throw {
+        message: 'Not verified',
+        statusCode: 401
+      }
+    }
+ 
     const match = await bcrypt.compare(password, password_hash);
 
     console.log('match', match)
@@ -462,6 +496,7 @@ export const loginService = async (data, req) => {
     };
   } catch (e) {
     console.log(e);
+    throw e;
   }
 };
 

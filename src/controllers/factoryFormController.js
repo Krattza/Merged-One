@@ -14,8 +14,12 @@ export async function createFactoryRegistorForm(req, res) {
     console.log("BODY:", req.body);
     console.log("FILES:", req.files);
 
-    const aadharFile = req.files?.aadhar_doc?.[0];
-    const panFile = req.files?.pan_doc?.[0];
+    // const  = req.files?.aadhar_doc?.[0];
+    // const  = req.files?.pan_doc?.[0];
+
+    const aadharFile = req.files?.aadhar_doc?.[0]?.path || req.body.aadhar_doc;
+
+    const panFile = req.files?.pan_doc?.[0]?.path || req.body.pan_doc;
 
     const aadharPath = aadharFile ? `/uploads/${aadharFile.filename}` : null;
     const panPath = panFile ? `/uploads/${panFile.filename}` : null;
@@ -37,7 +41,7 @@ export async function createFactoryRegistorForm(req, res) {
     const data = parsed.data;
 
     // harcoded for now
-    data.user_id = "99bf8ad4-498d-4d16-a025-a69bf80f41a2";
+    data.user_id = req.user.id;
 
     const applicationId = await factoryRegisterService(data);
 
@@ -67,7 +71,7 @@ export async function getPreview(req, res) {
 }
 
 export async function getCurrent(req, res) {
-  const userId = "99bf8ad4-498d-4d16-a025-a69bf80f41a2";
+  const userId = req.user.id;
   // Build validation i dont think i need one
 
   // so service
@@ -103,35 +107,33 @@ export async function getCurrent(req, res) {
 }
 
 export async function getPaymentDetails(req, res) {
-
   try {
     // const pool = await getPool()
 
-  // const result = await pool.request()
-  // .input('email', sql.NVarChar(255), 'tarun@gmail.com')
-  // .query(`SELECT id, role FROM factorysync.dbo.users WHERE email=@email`)
+    // const result = await pool.request()
+    // .input('email', sql.NVarChar(255), 'tarun@gmail.com')
+    // .query(`SELECT id, role FROM factorysync.dbo.users WHERE email=@email`)
 
-  // const userData = result.recordset[0]
+    // const userData = result.recordset[0]
 
-  // console.log(userData)
+    // console.log(userData)
 
-  res.status(200).json({
-    application_id: 1,
-    amount: 1500,
-    fee_breakdown: {
-      registration_fee: 1000,
-      inspection_fee: 500,
-    },
-  });
+    return res.status(200).json({
+      application_id: 1,
+      amount: 1500,
+      fee_breakdown: {
+        registration_fee: 1000,
+        inspection_fee: 500,
+      },
+    });
 
-  //  const accessToken = generateAccessToken(userData);
-  //  const refreshToken = generateRefreshToken(userData);
+    //  const accessToken = generateAccessToken(userData);
+    //  const refreshToken = generateRefreshToken(userData);
 
-  //  console.log(accessToken)
-  //  console.log(refreshToken)
-
-  } catch(e) {
-    console.log(e)
+    //  console.log(accessToken)
+    //  console.log(refreshToken)
+  } catch (e) {
+    console.log(e);
   }
 }
 
@@ -222,7 +224,14 @@ export const generateApplicationPDF = async (req, res) => {
 
 export async function generateAuthorizedPDF(req, res) {
   try {
-    const { formData, dummySignature } = req.body;
+    const { formData, dummySignature = `
+      Digitally Signed by Pikachu Square
+        Date: 16/04/2026
+        Application ID: 998726
+        Reason: Factory Registration Approval
+        Location: India
+        ` } = req.body;
+
 
     console.log(formData);
     console.log(dummySignature);
